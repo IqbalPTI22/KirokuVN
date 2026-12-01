@@ -1,0 +1,88 @@
+# User Flow (MVP v0.1)
+
+This document describes how a user moves through KirokuVN in the first
+version. It is a design aid, not a final specification. Technology choices
+are intentionally left out.
+
+## 1. Overview
+
+```mermaid
+flowchart TD
+    A[Open app] --> B{Library empty?}
+    B -- Yes --> C[Empty state: Add your first game]
+    B -- No --> D[Library grid]
+    C --> E[Add game]
+    D --> E
+    E --> F[Select game folder and .exe]
+    F --> G[Search VNDB / link entry]
+    G --> H[Metadata saved locally]
+    H --> D
+    D --> I[Game detail page]
+    I --> J[Play]
+    I --> K[Open VNDB page in browser]
+    I --> L[Re-sync metadata]
+    I --> M[Edit / remove entry]
+```
+
+## 2. Flows
+
+### 2.1 First launch
+
+1. The app opens with an empty library.
+2. An empty state explains what to do and shows an **Add game** button.
+3. The default UI language is English.
+
+### 2.2 Add a game
+
+1. User clicks **Add game**.
+2. User selects the game's `.exe` file. The parent folder is suggested as the
+   game folder.
+3. The app pre-fills a title guess from the folder or file name.
+4. User searches VNDB with that title and picks the matching visual novel.
+   - If nothing matches, user can skip linking and add the game without
+     metadata (it can be linked later).
+5. The app fetches the metadata and saves it locally.
+6. The game appears in the library grid.
+
+### 2.3 Browse the library
+
+- Grid view with cover images and titles.
+- Search by title.
+- Sort (title, date added, release date) and basic filters.
+- Clicking a card opens the detail page.
+
+### 2.4 Game detail page
+
+Shows: cover, title, developer, release date, estimated length, synopsis.
+
+Actions:
+
+- **Play**: launches the game's `.exe`.
+- **Open on VNDB**: opens the VNDB page in the default browser, so the user
+  can check the Releases tab for patches.
+- **Re-sync**: refreshes metadata from VNDB.
+- **Edit / Remove**: change the linked VN, the `.exe` path, or delete the entry
+  (the game files on disk are never deleted).
+
+### 2.5 Launch a game
+
+1. User clicks **Play**.
+2. The app starts the `.exe` with the game folder as the working directory.
+3. The app stays usable while the game runs.
+
+## 3. Edge cases
+
+| Situation                             | Expected behavior                                                            |
+| ------------------------------------- | ---------------------------------------------------------------------------- |
+| `.exe` was moved or deleted           | Show a "File not found" message and offer to locate it again                 |
+| VNDB is unreachable                   | Add the game without metadata; offer to sync later; show cached data offline |
+| No VNDB match                         | Allow adding without a link, or retry with another search term               |
+| Same game added twice                 | Warn the user and ask for confirmation                                       |
+| Game fails to launch                  | Show a clear error; do not crash the app                                     |
+| Folder contains multiple `.exe` files | User chooses the correct one manually                                        |
+
+## 4. Open questions
+
+- Should the app scan a folder and detect games automatically, or stay
+  manual-only in v0.1?
+- Should play status (Playing / Completed) be part of v0.1?
