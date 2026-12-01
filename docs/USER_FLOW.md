@@ -81,8 +81,8 @@ Actions:
 | Game fails to launch                  | Show a clear error; do not crash the app                                     |
 | Folder contains multiple `.exe` files | User chooses the correct one manually                                        |
 
-## 4. Open questions
+## 4. Decisions
 
-- Should the app scan a folder and detect games automatically, or stay
-  manual-only in v0.1?
-- Should play status (Playing / Completed) be part of v0.1?
+- **Manual only in v0.1.** Games are added one at a time by the user.
+  Automatic folder scanning is a possible future feature.
+- **Play status is deferred to v0.2** (together with play time tracking).
