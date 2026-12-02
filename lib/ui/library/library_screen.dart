@@ -1,9 +1,11 @@
 import 'package:kirokuvn/app_services.dart';
+import 'package:kirokuvn/core/library/library_query.dart';
 import 'package:kirokuvn/core/models/library_entry.dart';
 import 'package:kirokuvn/ui/add_game/add_game_screen.dart';
-import 'package:kirokuvn/ui/library/library_grid.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:kirokuvn/ui/game_detail/game_detail_screen.dart';
+import 'package:kirokuvn/ui/library/library_grid.dart';
+import 'package:kirokuvn/ui/library/library_toolbar.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Main screen: the user's library (docs/USER_FLOW.md, sections 2.1 and 2.3).
 class LibraryScreen extends StatefulWidget {
@@ -20,6 +22,23 @@ class _LibraryScreenState extends State<LibraryScreen> {
   late final Stream<List<LibraryEntry>> _entries = widget.services.repository
       .watchLibrary();
 
+  final _searchController = TextEditingController();
+  LibraryQuery _query = const LibraryQuery();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _openAddGame() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => AddGameScreen(services: widget.services),
+      ),
+    );
+  }
+
   void _openGame(LibraryEntry entry) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -29,12 +48,12 @@ class _LibraryScreenState extends State<LibraryScreen> {
     );
   }
 
-  void _openAddGame() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => AddGameScreen(services: widget.services),
-      ),
-    );
+  /// Removes the search and the filter; the sort order is kept.
+  void _clearQuery() {
+    _searchController.clear();
+    setState(() {
+      _query = _query.copyWith(search: '', link: LinkFilter.all);
+    });
   }
 
   @override
@@ -71,10 +90,33 @@ class _LibraryScreenState extends State<LibraryScreen> {
       return const Center(child: CircularProgressIndicator());
     }
     if (entries.isEmpty) return _EmptyLibrary(onAddGame: _openAddGame);
-    return LibraryGrid(
-      entries: entries,
-      resolveCover: widget.services.repository.resolveCover,
-      onOpen: _openGame,
+
+    final visible = _query.apply(entries);
+    return Column(
+      children: [
+        LibraryToolbar(
+          controller: _searchController,
+          query: _query,
+          onChanged: (query) => setState(() => _query = query),
+        ),
+        if (_query.isFiltering)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: Text('${visible.length} of ${entries.length} games'),
+            ),
+          ),
+        Expanded(
+          child: visible.isEmpty
+              ? _NoMatches(onClear: _clearQuery)
+              : LibraryGrid(
+                  entries: visible,
+                  resolveCover: widget.services.repository.resolveCover,
+                  onOpen: _openGame,
+                ),
+        ),
+      ],
     );
   }
 }
@@ -102,6 +144,31 @@ class _EmptyLibrary extends StatelessWidget {
             onPressed: onAddGame,
             icon: const Icon(Icons.add),
             label: const Text('Add game'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NoMatches extends StatelessWidget {
+  const _NoMatches({required this.onClear});
+
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.search_off, size: 48),
+          const SizedBox(height: 12),
+          const Text('No games match your search'),
+          const SizedBox(height: 12),
+          TextButton(
+            onPressed: onClear,
+            child: const Text('Clear search and filters'),
           ),
         ],
       ),
