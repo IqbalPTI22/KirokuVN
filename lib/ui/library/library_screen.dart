@@ -1,13 +1,14 @@
+import 'package:kirokuvn/app_services.dart';
 import 'package:kirokuvn/core/models/library_entry.dart';
-import 'package:kirokuvn/core/repositories/library_repository.dart';
+import 'package:kirokuvn/ui/add_game/add_game_screen.dart';
 import 'package:kirokuvn/ui/library/library_grid.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Main screen: the user's library (docs/USER_FLOW.md, sections 2.1 and 2.3).
 class LibraryScreen extends StatefulWidget {
-  const LibraryScreen({super.key, required this.repository});
+  const LibraryScreen({super.key, required this.services});
 
-  final LibraryRepository repository;
+  final AppServices services;
 
   @override
   State<LibraryScreen> createState() => _LibraryScreenState();
@@ -15,36 +16,62 @@ class LibraryScreen extends StatefulWidget {
 
 class _LibraryScreenState extends State<LibraryScreen> {
   // Subscribed once; creating a new stream on every build would resubscribe.
-  late final Stream<List<LibraryEntry>> _entries = widget.repository
+  late final Stream<List<LibraryEntry>> _entries = widget.services.repository
       .watchLibrary();
+
+  void _openAddGame() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => AddGameScreen(services: widget.services),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('KirokuVN')),
-      body: StreamBuilder<List<LibraryEntry>>(
-        stream: _entries,
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
-            return const Center(child: Text('Could not load your library.'));
-          }
-          final entries = snapshot.data;
-          if (entries == null) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (entries.isEmpty) return const _EmptyLibrary();
-          return LibraryGrid(
-            entries: entries,
-            resolveCover: widget.repository.resolveCover,
-          );
-        },
-      ),
+    return StreamBuilder<List<LibraryEntry>>(
+      stream: _entries,
+      builder: (context, snapshot) {
+        final entries = snapshot.data;
+        final hasGames = entries != null && entries.isNotEmpty;
+
+        return Scaffold(
+          appBar: AppBar(title: const Text('KirokuVN')),
+          body: _body(snapshot, entries),
+          floatingActionButton: hasGames
+              ? FloatingActionButton.extended(
+                  onPressed: _openAddGame,
+                  icon: const Icon(Icons.add),
+                  label: const Text('Add game'),
+                )
+              : null,
+        );
+      },
+    );
+  }
+
+  Widget _body(
+    AsyncSnapshot<List<LibraryEntry>> snapshot,
+    List<LibraryEntry>? entries,
+  ) {
+    if (snapshot.hasError) {
+      return const Center(child: Text('Could not load your library.'));
+    }
+    if (entries == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (entries.isEmpty) return _EmptyLibrary(onAddGame: _openAddGame);
+    return LibraryGrid(
+      entries: entries,
+      resolveCover: widget.services.repository.resolveCover,
     );
   }
 }
 
 class _EmptyLibrary extends StatelessWidget {
-  const _EmptyLibrary();
+  const _EmptyLibrary({required this.onAddGame});
+
+  final VoidCallback onAddGame;
 
   @override
   Widget build(BuildContext context) {
@@ -60,9 +87,8 @@ class _EmptyLibrary extends StatelessWidget {
           const SizedBox(height: 8),
           const Text('Add your first game to get started.'),
           const SizedBox(height: 24),
-          // TODO: enable when the add game flow is implemented (#23).
           FilledButton.icon(
-            onPressed: null,
+            onPressed: onAddGame,
             icon: const Icon(Icons.add),
             label: const Text('Add game'),
           ),
