@@ -37,8 +37,10 @@ flowchart TD
 1. User clicks **Add game**.
 2. User selects the game's `.exe` file. The parent folder is suggested as the
    game folder.
-3. The app pre-fills a title guess from the folder or file name.
-4. User searches VNDB with that title and picks the matching visual novel.
+3. The app suggests search terms from the game folder name and the `.exe`
+   file name, and searches VNDB with the folder name right away.
+4. User picks the matching visual novel. If the suggestions do not match the
+   game's title, the user types a search term manually.
    - If nothing matches, user can skip linking and add the game without
      metadata (it can be linked later).
 5. The app fetches the metadata and saves it locally.

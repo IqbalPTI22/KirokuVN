@@ -1,12 +1,12 @@
 import 'package:kirokuvn/ui/library/library_screen.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:kirokuvn/core/repositories/library_repository.dart';
+import 'package:kirokuvn/app_services.dart';
 
 /// Root widget of KirokuVN: theme and top-level navigation live here.
 class KirokuApp extends StatelessWidget {
-  const KirokuApp({super.key, required this.repository});
+  const KirokuApp({super.key, required this.services});
 
-  final LibraryRepository repository;
+  final AppServices services;
 
   static const _seedColor = Colors.indigo;
 
@@ -24,7 +24,7 @@ class KirokuApp extends StatelessWidget {
         ),
       ),
       themeMode: ThemeMode.system,
-      home: LibraryScreen(repository: repository),
+      home: LibraryScreen(services: services),
     );
   }
 }
