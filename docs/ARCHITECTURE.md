@@ -44,7 +44,7 @@ lib/
 ├── core/
 │   ├── models/          # Game, VnMetadata, ...
 │   ├── database/        # local database and DAOs
-│   ├── vndb/            # VNDB API client and response mapping
+│   ├── vndb/            # VNDB API client, response mapping, and vndb_text.dart
 │   ├── titles/          # title suggestions from file names
 │   ├── covers/          # cover download and local cache
 │   ├── repositories/    # combine database + API (e.g. LibraryRepository)
@@ -61,7 +61,7 @@ lib/
     ├── game_detail/     # detail page
     ├── add_game/        # add/edit game flow
     ├── settings/
-    └── widgets/         # shared widgets
+    └── widgets/         # shared widgets (cover, text VNDB)
 ```
 
 ## Data flow (example: adding a game)
