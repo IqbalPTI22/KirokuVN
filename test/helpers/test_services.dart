@@ -1,0 +1,36 @@
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:kirokuvn/app_services.dart';
+import 'package:kirokuvn/core/covers/cover_store.dart';
+import 'package:kirokuvn/core/database/app_database.dart';
+import 'package:kirokuvn/core/launcher/game_launcher.dart';
+import 'package:kirokuvn/core/repositories/library_repository.dart';
+import 'package:kirokuvn/core/system/external_links.dart';
+import 'package:kirokuvn/core/system/game_file_picker.dart';
+import 'package:kirokuvn/core/vndb/vndb_client.dart';
+
+import 'fake_app_storage.dart';
+import 'fake_file_picker.dart';
+import 'fakes.dart';
+
+/// [AppServices] for UI tests. VNDB is offline unless [vndb] is given;
+/// covers are never reachable.
+AppServices testServices({
+  required AppDatabase db,
+  Future<http.Response> Function(http.Request)? vndb,
+  GameFilePicker? filePicker,
+  GameLauncher? launcher,
+  ExternalLinks? links,
+}) {
+  final offline = MockClient((_) async => throw http.ClientException('x'));
+  return AppServices(
+    repository: LibraryRepository(
+      database: db,
+      vndb: VndbClient(client: vndb == null ? offline : MockClient(vndb)),
+      covers: CoverStore(storage: FakeAppStorage(), client: offline),
+    ),
+    filePicker: filePicker ?? FakeFilePicker(),
+    launcher: launcher ?? FakeGameLauncher(),
+    links: links ?? FakeExternalLinks(),
+  );
+}

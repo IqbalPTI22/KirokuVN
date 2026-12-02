@@ -3,18 +3,13 @@ import 'dart:convert';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:kirokuvn/app.dart';
-import 'package:kirokuvn/app_services.dart';
-import 'package:kirokuvn/core/covers/cover_store.dart';
 import 'package:kirokuvn/core/database/app_database.dart';
-import 'package:kirokuvn/core/repositories/library_repository.dart';
-import 'package:kirokuvn/core/vndb/vndb_client.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
-import '../../helpers/fake_app_storage.dart';
 import '../../helpers/fake_file_picker.dart';
+import '../../helpers/test_services.dart';
 
 http.Response _json(Object body) =>
     http.Response.bytes(utf8.encode(jsonEncode(body)), 200);
@@ -41,22 +36,16 @@ Future<void> _pumpApp(
   WidgetTester tester,
   Future<http.Response> Function(http.Request) vndbHandler,
 ) async {
-  // A tall window so the whole add game page is built (a ListView only
-  // builds what is visible).
+  // A tall window so the whole add game page is built.
   tester.view.physicalSize = const Size(1000, 2400);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
 
   final db = AppDatabase(NativeDatabase.memory());
   addTearDown(db.close);
-  final offline = MockClient((_) async => throw http.ClientException('x'));
-
-  final services = AppServices(
-    repository: LibraryRepository(
-      database: db,
-      vndb: VndbClient(client: MockClient(vndbHandler)),
-      covers: CoverStore(storage: FakeAppStorage(), client: offline),
-    ),
+  final services = testServices(
+    db: db,
+    vndb: vndbHandler,
     filePicker: FakeFilePicker(
       exePath: p.join('Games', 'Ever17', 'ever17.exe'),
     ),

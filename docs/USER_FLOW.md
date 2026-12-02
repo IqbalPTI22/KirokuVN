@@ -63,8 +63,9 @@ Actions:
 - **Open on VNDB**: opens the VNDB page in the default browser, so the user
   can check the Releases tab for patches.
 - **Re-sync**: refreshes metadata from VNDB.
-- **Edit / Remove**: change the linked VN, the `.exe` path, or delete the entry
-  (the game files on disk are never deleted).
+- **Remove**: deletes the entry (the game files on disk are never deleted).
+- **Edit** (change the linked VN, the `.exe` path, or the title) is a
+  separate page, tracked in its own issue.
 
 ### 2.5 Launch a game
 

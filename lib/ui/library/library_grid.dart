@@ -9,10 +9,12 @@ class LibraryGrid extends StatelessWidget {
     super.key,
     required this.entries,
     required this.resolveCover,
+    this.onOpen,
   });
 
   final List<LibraryEntry> entries;
   final CoverResolver resolveCover;
+  final ValueChanged<LibraryEntry>? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +33,7 @@ class LibraryGrid extends StatelessWidget {
           key: ValueKey(entry.game.id),
           entry: entry,
           resolveCover: resolveCover,
-          // TODO: open the detail page when it exists (#24).
+          onTap: onOpen == null ? null : () => onOpen!(entry),
         );
       },
     );

@@ -8,6 +8,8 @@ import 'package:kirokuvn/platform/database_connection.dart';
 import 'package:kirokuvn/platform/windows/windows_app_storage.dart';
 import 'package:kirokuvn/platform/windows/windows_file_picker.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:kirokuvn/platform/windows/windows_external_links.dart';
+import 'package:kirokuvn/platform/windows/windows_game_launcher.dart';
 
 /// Composition root: the only place that wires `core` and `platform` together.
 void main() {
@@ -20,6 +22,8 @@ void main() {
       covers: CoverStore(storage: WindowsAppStorage()),
     ),
     filePicker: WindowsFilePicker(),
+    launcher: WindowsGameLauncher(),
+    links: WindowsExternalLinks(),
   );
 
   runApp(KirokuApp(services: services));

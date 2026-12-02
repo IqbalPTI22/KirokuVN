@@ -62,6 +62,8 @@ Notes:
   text and parsed only for display and sorting.
 - The synopsis may contain VNDB formatting codes and must be converted for
   display.
+- The synopsis is shown with [url=...], [spoiler], [quote], [raw] and [code] interpreted.
+  Other text in brackets is shown as written
 
 ## Local file storage
 

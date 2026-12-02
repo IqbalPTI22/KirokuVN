@@ -34,6 +34,16 @@ class LibraryRepository {
   /// The library, read from the local database only, so it works offline.
   Stream<List<LibraryEntry>> watchLibrary() => _db.watchLibrary();
 
+  /// One library entry, or null once it has been removed.
+  Stream<LibraryEntry?> watchEntry(int gameId) {
+    return watchLibrary().map((entries) {
+      for (final entry in entries) {
+        if (entry.game.id == gameId) return entry;
+      }
+      return null;
+    });
+  }
+
   /// Searches VNDB. Throws [VndbException] on failure.
   Future<List<VnSearchResult>> searchVndb(String query) =>
       _vndb.searchVn(query);
