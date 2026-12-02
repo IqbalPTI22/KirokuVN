@@ -290,21 +290,23 @@ class _AddGameScreenState extends State<AddGameScreen> {
                   border: OutlineInputBorder(),
                 ),
               ),
-              const SizedBox(height: 32),
-
-              Align(
-                alignment: Alignment.centerRight,
-                child: FilledButton.icon(
-                  onPressed: _canSave ? _save : null,
-                  icon: const Icon(Icons.add),
-                  label: Text(
-                    _selected == null
-                        ? 'Add without linking'
-                        : 'Add to library',
-                  ),
-                ),
-              ),
             ],
+          ),
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Align(
+            alignment: Alignment.centerRight,
+            heightFactor: 1,
+            child: FilledButton.icon(
+              onPressed: _canSave ? _save : null,
+              icon: const Icon(Icons.add),
+              label: Text(
+                _selected == null ? 'Add without linking' : 'Add to library',
+              ),
+            ),
           ),
         ),
       ),
