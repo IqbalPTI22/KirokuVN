@@ -41,6 +41,12 @@ Future<void> _pumpApp(
   WidgetTester tester,
   Future<http.Response> Function(http.Request) vndbHandler,
 ) async {
+  // A tall window so the whole add game page is built (a ListView only
+  // builds what is visible).
+  tester.view.physicalSize = const Size(1000, 2400);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+
   final db = AppDatabase(NativeDatabase.memory());
   addTearDown(db.close);
   final offline = MockClient((_) async => throw http.ClientException('x'));
