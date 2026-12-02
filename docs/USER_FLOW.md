@@ -49,8 +49,12 @@ flowchart TD
 ### 2.3 Browse the library
 
 - Grid view with cover images and titles.
-- Search by title.
-- Sort (title, date added, release date) and basic filters.
+- Search matches the title shown, the title the user gave, and the title in
+  the original script. Every word must match, in any order.
+- Sort by title, date added, or release date, in either direction. Games with
+  an unknown release date are always listed last.
+- Filter by VNDB link: all, linked, or not linked.
+- Search, sort and filter are not remembered between sessions.
 - Clicking a card opens the detail page.
 
 ### 2.4 Game detail page
