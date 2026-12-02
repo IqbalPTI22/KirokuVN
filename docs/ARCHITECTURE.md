@@ -42,14 +42,15 @@ client and the platform implementations and passes them to the UI.
 lib/
 ├── main.dart
 ├── core/
-│   ├── models/          # Game, VnMetadata, ...
-│   ├── database/        # local database and DAOs
-│   ├── vndb/            # VNDB API client, response mapping, and vndb_text.dart
-│   ├── titles/          # title suggestions from file names
 │   ├── covers/          # cover download and local cache
-│   ├── repositories/    # combine database + API (e.g. LibraryRepository)
+│   ├── database/        # local database and DAOs
 │   ├── launcher/        # GameLauncher interface
+│   ├── library/         # search, sort and filter of the library list
+│   ├── models/          # Game, VnMetadata, ...
+│   ├── repositories/    # combine database + API (e.g. LibraryRepository)
 │   └── system/          # other interfaces implemented by platform (file picker, external links)
+│   ├── titles/          # title suggestions from file names
+│   ├── vndb/            # VNDB API client, response mapping, and vndb_text.dart
 ├── platform/
 │   └── windows/
 │       ├── windows_game_launcher.dart
