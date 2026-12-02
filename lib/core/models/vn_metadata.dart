@@ -37,4 +37,20 @@ class VnMetadata {
   /// File name only (never an absolute path) of the local cover copy.
   final String? coverFile;
   final DateTime syncedAt;
+
+  /// Copy with a different local cover file (null clears it).
+  VnMetadata withCoverFile(String? file) => VnMetadata(
+    vndbId: vndbId,
+    title: title,
+    syncedAt: syncedAt,
+    altTitle: altTitle,
+    released: released,
+    lengthMinutes: lengthMinutes,
+    lengthVotes: lengthVotes,
+    lengthRating: lengthRating,
+    description: description,
+    developers: developers,
+    coverUrl: coverUrl,
+    coverFile: file,
+  );
 }

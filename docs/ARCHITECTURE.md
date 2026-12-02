@@ -42,6 +42,7 @@ lib/
 │   ├── models/          # Game, VnMetadata, ...
 │   ├── database/        # local database and DAOs
 │   ├── vndb/            # VNDB API client and response mapping
+│   ├── covers/          # cover download and local cache
 │   ├── repositories/    # combine database + API (e.g. LibraryRepository)
 │   ├── launcher/        # GameLauncher interface
 │   └── system/          # other interfaces implemented by platform (file picker, external links)
@@ -49,6 +50,7 @@ lib/
 │   └── windows/
 │       ├── windows_game_launcher.dart
 │       ├── windows_file_picker.dart
+│       ├── windows_app_storage.dart
 │       └── windows_external_links.dart
 └── ui/
     ├── library/         # library grid screen

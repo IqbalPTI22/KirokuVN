@@ -9,26 +9,49 @@ import 'package:kirokuvn/core/repositories/library_repository.dart';
 import 'package:kirokuvn/core/vndb/vndb_client.dart';
 import 'package:kirokuvn/core/vndb/vndb_exception.dart';
 
+import 'package:kirokuvn/core/covers/cover_store.dart';
+
+import '../../helpers/fake_app_storage.dart';
+
 http.Response _json(Object body, [int status = 200]) =>
     http.Response.bytes(utf8.encode(jsonEncode(body)), status);
 
-Map<String, dynamic> _vn(String id, String title) => {
+Map<String, dynamic> _vn(String id, String title, {String? cover}) => {
   'results': [
-    {'id': id, 'title': title, 'image': null, 'developers': <dynamic>[]},
+    {
+      'id': id,
+      'title': title,
+      'image': cover == null ? null : {'url': cover},
+      'developers': <dynamic>[],
+    },
   ],
 };
 
+http.Response _image() => http.Response.bytes(
+  [1, 2, 3],
+  200,
+  headers: {'content-type': 'image/jpeg'},
+);
+
 void main() {
   late AppDatabase db;
+  late FakeAppStorage storage;
   late LibraryRepository repo;
   late Future<http.Response> Function(http.Request) handler;
+  late Future<http.Response> Function(http.Request) coverHandler;
 
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
+    storage = FakeAppStorage();
     handler = (_) async => _json(_vn('v17', 'Ever17'));
+    coverHandler = (_) async => _image();
     repo = LibraryRepository(
       database: db,
       vndb: VndbClient(client: MockClient((r) => handler(r))),
+      covers: CoverStore(
+        storage: storage,
+        client: MockClient((r) => coverHandler(r)),
+      ),
     );
   });
 
@@ -159,4 +182,70 @@ void main() {
 
     expect(await repo.watchLibrary().first, isEmpty);
   });
+  const coverUrl = 'https://t.vndb.org/cv/43/12343.jpg';
+
+  test('sync downloads the cover and stores its file name', () async {
+    handler = (_) async => _json(_vn('v17', 'Ever17', cover: coverUrl));
+
+    await addEver17();
+
+    expect((await db.getMetadata('v17'))?.coverFile, '12343.jpg');
+    expect(storage.files.keys, contains('12343.jpg'));
+  });
+
+  test('a failed cover download does not fail the sync', () async {
+    handler = (_) async => _json(_vn('v17', 'Ever17', cover: coverUrl));
+    coverHandler = (_) async => http.Response('nope', 404);
+
+    final result = await repo.addGame(
+      title: 'ever17',
+      exePath: 'a.exe',
+      folderPath: '.',
+      vndbId: 'v17',
+    );
+
+    expect(result.metadataSynced, isTrue);
+    expect((await db.getMetadata('v17'))?.coverFile, isNull);
+  });
+
+  test('re-sync keeps the local cover when the url is unchanged', () async {
+    var downloads = 0;
+    handler = (_) async => _json(_vn('v17', 'Ever17', cover: coverUrl));
+    coverHandler = (_) async {
+      downloads++;
+      return _image();
+    };
+
+    await addEver17();
+    await repo.syncMetadata('v17');
+
+    expect(downloads, 1);
+    expect((await db.getMetadata('v17'))?.coverFile, '12343.jpg');
+  });
+
+  test('resolveCover downloads a missing file again', () async {
+    handler = (_) async => _json(_vn('v17', 'Ever17', cover: coverUrl));
+    await addEver17();
+    storage.files.clear();
+
+    final meta = (await db.getMetadata('v17'))!;
+    final path = await repo.resolveCover(meta);
+
+    expect(path, isNotNull);
+    expect(storage.files.keys, contains('12343.jpg'));
+  });
+
+  test(
+    'resolveCover returns null when offline and the file is missing',
+    () async {
+      handler = (_) async => _json(_vn('v17', 'Ever17', cover: coverUrl));
+      await addEver17();
+      storage.files.clear();
+      coverHandler = (_) async => throw http.ClientException('offline');
+
+      final meta = (await db.getMetadata('v17'))!;
+
+      expect(await repo.resolveCover(meta), isNull);
+    },
+  );
 }

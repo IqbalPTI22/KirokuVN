@@ -4,6 +4,8 @@ import 'package:kirokuvn/core/models/library_entry.dart';
 import 'package:kirokuvn/core/vndb/vn_search_result.dart';
 import 'package:kirokuvn/core/vndb/vndb_client.dart';
 import 'package:kirokuvn/core/vndb/vndb_exception.dart';
+import 'package:kirokuvn/core/covers/cover_store.dart';
+import 'package:kirokuvn/core/models/vn_metadata.dart';
 
 /// Result of adding a game.
 class AddGameResult {
@@ -19,11 +21,15 @@ class AddGameResult {
 /// Combines the local database and the VNDB client. The UI talks to this
 /// class only (see docs/ARCHITECTURE.md).
 class LibraryRepository {
-  LibraryRepository({required AppDatabase database, required this._vndb})
-    : _db = database;
+  LibraryRepository({
+    required AppDatabase database,
+    required this._vndb,
+    required this._covers,
+  }) : _db = database;
 
   final AppDatabase _db;
   final VndbClient _vndb;
+  final CoverStore _covers;
 
   /// The library, read from the local database only, so it works offline.
   Stream<List<LibraryEntry>> watchLibrary() => _db.watchLibrary();
@@ -69,14 +75,49 @@ class LibraryRepository {
     if (fresh == null) {
       throw VndbException('VNDB has no entry with id $vndbId.');
     }
-    // TODO(#21): keep the local cover file when the cover URL is unchanged.
-    await _db.upsertMetadata(fresh);
+    final existing = await _db.getMetadata(vndbId);
+    final coverFile = await _coverFileFor(fresh, existing);
+    await _db.upsertMetadata(fresh.withCoverFile(coverFile));
   }
 
   Future<bool> updateGame(Game game) => _db.updateGame(game);
 
   /// Removes the entry from the library. Game files on disk are never touched.
   Future<void> removeGame(int id) => _db.deleteGame(id);
+
+  /// Local path of the cover for [meta], or null (show a placeholder).
+  /// If the local file is missing, tries to download it again; a failure
+  /// just returns null.
+  Future<String?> resolveCover(VnMetadata meta) async {
+    final file = meta.coverFile;
+    if (file != null) {
+      final path = await _covers.pathOf(file);
+      if (path != null) return path;
+    }
+    final url = meta.coverUrl;
+    if (url == null) return null;
+
+    final name = await _covers.download(url);
+    if (name == null) return null;
+    await _db.upsertMetadata(meta.withCoverFile(name));
+    return _covers.pathOf(name);
+  }
+
+  /// Keeps the existing local cover if the URL is unchanged and the file is
+  /// still there; otherwise downloads it. Null if there is no cover or the
+  /// download failed (it is retried by [resolveCover] later).
+  Future<String?> _coverFileFor(VnMetadata fresh, VnMetadata? existing) async {
+    final url = fresh.coverUrl;
+    if (url == null) return null;
+
+    final kept = existing?.coverFile;
+    if (kept != null &&
+        existing?.coverUrl == url &&
+        await _covers.pathOf(kept) != null) {
+      return kept;
+    }
+    return _covers.download(url);
+  }
 
   Future<bool> _trySync(String vndbId) async {
     try {
