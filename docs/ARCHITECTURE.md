@@ -43,11 +43,13 @@ lib/
 │   ├── database/        # local database and DAOs
 │   ├── vndb/            # VNDB API client and response mapping
 │   ├── repositories/    # combine database + API (e.g. LibraryRepository)
-│   └── launcher/        # abstract interfaces (e.g. GameLauncher)
+│   ├── launcher/        # GameLauncher interface
+│   └── system/          # other interfaces implemented by platform (file picker, external links)
 ├── platform/
-│   ├── windows/
-│   │   └── windows_game_launcher.dart
-│   └── ... (file picker, external links)
+│   └── windows/
+│       ├── windows_game_launcher.dart
+│       ├── windows_file_picker.dart
+│       └── windows_external_links.dart
 └── ui/
     ├── library/         # library grid screen
     ├── game_detail/     # detail page
