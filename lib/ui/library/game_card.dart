@@ -1,8 +1,7 @@
-import 'dart:io';
-
 import 'package:kirokuvn/core/models/library_entry.dart';
 import 'package:kirokuvn/core/models/vn_metadata.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:kirokuvn/ui/widgets/cover_image.dart';
 
 /// Resolves the local cover path for a game (see
 /// `LibraryRepository.resolveCover`). Null means "show a placeholder".
@@ -60,7 +59,7 @@ class _GameCardState extends State<GameCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(child: _Cover(future: _cover)),
+            Expanded(child: CoverImage(future: _cover, cacheWidth: 400)),
             Padding(
               padding: const EdgeInsets.all(8),
               child: Text(
@@ -71,50 +70,6 @@ class _GameCardState extends State<GameCard> {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Cover extends StatelessWidget {
-  const _Cover({required this.future});
-
-  final Future<String?>? future;
-
-  @override
-  Widget build(BuildContext context) {
-    if (future == null) return const _CoverPlaceholder();
-
-    return FutureBuilder<String?>(
-      future: future,
-      builder: (context, snapshot) {
-        final path = snapshot.data;
-        if (path == null) return const _CoverPlaceholder();
-        return Image.file(
-          File(path),
-          fit: BoxFit.cover,
-          cacheWidth: 400, // decode at a sensible size, not full resolution
-          errorBuilder: (_, _, _) => const _CoverPlaceholder(),
-        );
-      },
-    );
-  }
-}
-
-class _CoverPlaceholder extends StatelessWidget {
-  const _CoverPlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return ColoredBox(
-      color: scheme.surfaceContainerHighest,
-      child: Center(
-        child: Icon(
-          Icons.menu_book_outlined,
-          size: 40,
-          color: scheme.onSurfaceVariant,
         ),
       ),
     );

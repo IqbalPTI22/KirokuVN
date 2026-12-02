@@ -3,6 +3,7 @@ import 'package:kirokuvn/core/models/library_entry.dart';
 import 'package:kirokuvn/ui/add_game/add_game_screen.dart';
 import 'package:kirokuvn/ui/library/library_grid.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:kirokuvn/ui/game_detail/game_detail_screen.dart';
 
 /// Main screen: the user's library (docs/USER_FLOW.md, sections 2.1 and 2.3).
 class LibraryScreen extends StatefulWidget {
@@ -18,6 +19,15 @@ class _LibraryScreenState extends State<LibraryScreen> {
   // Subscribed once; creating a new stream on every build would resubscribe.
   late final Stream<List<LibraryEntry>> _entries = widget.services.repository
       .watchLibrary();
+
+  void _openGame(LibraryEntry entry) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            GameDetailScreen(services: widget.services, gameId: entry.game.id),
+      ),
+    );
+  }
 
   void _openAddGame() {
     Navigator.of(context).push(
@@ -64,6 +74,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     return LibraryGrid(
       entries: entries,
       resolveCover: widget.services.repository.resolveCover,
+      onOpen: _openGame,
     );
   }
 }
