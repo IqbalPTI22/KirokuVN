@@ -24,9 +24,8 @@ class LibraryRepository {
   LibraryRepository({
     required AppDatabase database,
     required this._vndb,
-    required CoverStore covers,
-  }) : _db = database,
-       _covers = covers;
+    required this._covers,
+  }) : _db = database;
 
   final AppDatabase _db;
   final VndbClient _vndb;

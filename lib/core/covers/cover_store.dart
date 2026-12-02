@@ -6,9 +6,8 @@ import 'package:kirokuvn/core/system/app_storage.dart';
 /// Downloads cover images and keeps them in [AppStorage] so the library
 /// works offline. Contains no OS-specific code.
 class CoverStore {
-  CoverStore({required AppStorage storage, http.Client? client})
-    : _storage = storage,
-      _client = client ?? http.Client();
+  CoverStore({required this._storage, http.Client? client})
+    : _client = client ?? http.Client();
 
   static const _timeout = Duration(seconds: 20);
   static const _maxBytes = 10 * 1024 * 1024;
