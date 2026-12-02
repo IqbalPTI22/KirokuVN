@@ -42,9 +42,9 @@ lib/
 │   ├── models/          # Game, VnMetadata, ...
 │   ├── database/        # local database and DAOs
 │   ├── vndb/            # VNDB API client and response mapping
-│   └── repositories/    # combine database + API (e.g. LibraryRepository)
+│   ├── repositories/    # combine database + API (e.g. LibraryRepository)
+│   └── launcher/        # abstract interfaces (e.g. GameLauncher)
 ├── platform/
-│   ├── game_launcher.dart           # abstract interface
 │   ├── windows/
 │   │   └── windows_game_launcher.dart
 │   └── ... (file picker, external links)
