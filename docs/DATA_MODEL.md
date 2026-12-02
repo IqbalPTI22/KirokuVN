@@ -71,7 +71,7 @@ Covers are downloaded during sync and stored in the app's own data folder:
 <app data>/
 ├── kirokuvn.sqlite
 └── covers/
-    └── <image-id>.jpg
+    └── <file name from the image URL, e.g. 12343.jpg>
 ```
 
 - `cover_file` stores only the file name, never an absolute path, so the data
@@ -81,6 +81,8 @@ Covers are downloaded during sync and stored in the app's own data folder:
 - The location of the data folder is OS-specific. `core` defines an
   `AppStorage` interface and `platform` implements it for each OS (see
   [ARCHITECTURE.md](ARCHITECTURE.md)).
+- On Windows, <app data> is the application support folder (getApplicationSupportDirectory),
+  not the user's Documents folder
 
 ## VNDB queries used in v0.1
 
