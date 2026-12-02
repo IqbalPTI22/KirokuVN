@@ -34,6 +34,7 @@ provides the implementations per operating system. Adding Android later means
 adding new implementations, not rewriting the app.
 `main.dart` is the composition root: it creates the database, the VNDB
 client and the platform implementations and passes them to the UI.
+`AppServices` bundles what the UI needs and is created in `main.dart`
 
 ## Folder structure
 
@@ -44,6 +45,7 @@ lib/
 │   ├── models/          # Game, VnMetadata, ...
 │   ├── database/        # local database and DAOs
 │   ├── vndb/            # VNDB API client and response mapping
+│   ├── titles/          # title suggestions from file names
 │   ├── covers/          # cover download and local cache
 │   ├── repositories/    # combine database + API (e.g. LibraryRepository)
 │   ├── launcher/        # GameLauncher interface
