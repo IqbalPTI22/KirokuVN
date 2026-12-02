@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:kirokuvn/core/database/tables.dart';
 import 'package:kirokuvn/core/models/game.dart';
 import 'package:kirokuvn/core/models/vn_metadata.dart';
+import 'package:kirokuvn/core/models/library_entry.dart';
 
 part 'app_database.g.dart';
 
@@ -21,6 +22,34 @@ class AppDatabase extends _$AppDatabase {
   Stream<List<Game>> watchGames() {
     final query = select(games)..orderBy([(t) => OrderingTerm.asc(t.title)]);
     return query.watch().map((rows) => rows.map(_toGame).toList());
+  }
+
+  /// Every game joined with its cached metadata (if any). Emits again when
+  /// either table changes.
+  Stream<List<LibraryEntry>> watchLibrary() {
+    final query = select(games).join([
+      leftOuterJoin(
+        vnMetadataEntries,
+        vnMetadataEntries.vndbId.equalsExp(games.vndbId),
+      ),
+    ])..orderBy([OrderingTerm.asc(games.title)]);
+
+    return query.watch().map((rows) {
+      return rows.map((row) {
+        final meta = row.readTableOrNull(vnMetadataEntries);
+        return LibraryEntry(
+          game: _toGame(row.readTable(games)),
+          metadata: meta == null ? null : _toMetadata(meta),
+        );
+      }).toList();
+    });
+  }
+
+  Future<Game?> getGame(int id) async {
+    final row = await (select(
+      games,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
+    return row == null ? null : _toGame(row);
   }
 
   Future<int> insertGame({
