@@ -69,7 +69,7 @@ Covers are downloaded during sync and stored in the app's own data folder:
 
 ```
 <app data>/
-├── kirokuvn.db
+├── kirokuvn.sqlite
 └── covers/
     └── <image-id>.jpg
 ```
