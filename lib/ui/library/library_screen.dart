@@ -1,15 +1,44 @@
+import 'package:kirokuvn/core/models/library_entry.dart';
+import 'package:kirokuvn/core/repositories/library_repository.dart';
+import 'package:kirokuvn/ui/library/library_grid.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Main screen. For now it only shows the empty state described in
-/// docs/USER_FLOW.md (section 2.1). The grid comes with a later issue.
-class LibraryScreen extends StatelessWidget {
-  const LibraryScreen({super.key});
+/// Main screen: the user's library (docs/USER_FLOW.md, sections 2.1 and 2.3).
+class LibraryScreen extends StatefulWidget {
+  const LibraryScreen({super.key, required this.repository});
+
+  final LibraryRepository repository;
+
+  @override
+  State<LibraryScreen> createState() => _LibraryScreenState();
+}
+
+class _LibraryScreenState extends State<LibraryScreen> {
+  // Subscribed once; creating a new stream on every build would resubscribe.
+  late final Stream<List<LibraryEntry>> _entries = widget.repository
+      .watchLibrary();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('KirokuVN')),
-      body: const _EmptyLibrary(),
+      body: StreamBuilder<List<LibraryEntry>>(
+        stream: _entries,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return const Center(child: Text('Could not load your library.'));
+          }
+          final entries = snapshot.data;
+          if (entries == null) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (entries.isEmpty) return const _EmptyLibrary();
+          return LibraryGrid(
+            entries: entries,
+            resolveCover: widget.repository.resolveCover,
+          );
+        },
+      ),
     );
   }
 }

@@ -32,6 +32,8 @@ ui  ->  core  <-  platform
 `core` defines abstract interfaces (for example `GameLauncher`) and `platform`
 provides the implementations per operating system. Adding Android later means
 adding new implementations, not rewriting the app.
+`main.dart` is the composition root: it creates the database, the VNDB
+client and the platform implementations and passes them to the UI.
 
 ## Folder structure
 
