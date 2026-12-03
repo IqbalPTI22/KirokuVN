@@ -1,8 +1,7 @@
 import 'package:kirokuvn/app_services.dart';
 import 'package:kirokuvn/core/titles/title_guesser.dart';
 import 'package:kirokuvn/core/vndb/vn_search_result.dart';
-import 'package:kirokuvn/core/vndb/vndb_exception.dart';
-import 'package:kirokuvn/ui/add_game/vn_result_tile.dart';
+import 'package:kirokuvn/ui/widgets/vndb_search_panel.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
@@ -19,7 +18,7 @@ class AddGameScreen extends StatefulWidget {
 class _AddGameScreenState extends State<AddGameScreen> {
   final _guesser = TitleGuesser();
   final _titleController = TextEditingController();
-  final _searchController = TextEditingController();
+  final _panelKey = GlobalKey<VndbSearchPanelState>();
 
   String? _exePath;
   String? _folderPath;
@@ -28,10 +27,6 @@ class _AddGameScreenState extends State<AddGameScreen> {
   /// Once the user types a title, we stop overwriting it automatically.
   bool _titleTouched = false;
 
-  bool _searching = false;
-  int _searchId = 0; // ignores answers of outdated searches
-  String? _searchError;
-  List<VnSearchResult>? _results; // null = nothing searched yet
   VnSearchResult? _selected;
   bool _saving = false;
 
@@ -41,7 +36,6 @@ class _AddGameScreenState extends State<AddGameScreen> {
   @override
   void dispose() {
     _titleController.dispose();
-    _searchController.dispose();
     super.dispose();
   }
 
@@ -54,17 +48,17 @@ class _AddGameScreenState extends State<AddGameScreen> {
       _exePath = path;
       _folderPath = folder;
       _guesses = _guesser.suggest(exePath: path, folderPath: folder);
-      _results = null;
       _selected = null;
-      _searchError = null;
       if (!_titleTouched && _guesses.isNotEmpty) {
         _titleController.text = _guesses.first.text;
       }
     });
 
-    if (_guesses.isNotEmpty) {
-      _searchController.text = _guesses.first.text;
-      await _search();
+    final panel = _panelKey.currentState;
+    if (_guesses.isEmpty) {
+      panel?.clear();
+    } else {
+      await panel?.searchFor(_guesses.first.text);
     }
   }
 
@@ -77,40 +71,12 @@ class _AddGameScreenState extends State<AddGameScreen> {
     });
   }
 
-  Future<void> _search() async {
-    final query = _searchController.text.trim();
-    if (query.isEmpty) return;
-
-    final id = ++_searchId;
+  void _onSelected(VnSearchResult? result) {
     setState(() {
-      _searching = true;
-      _searchError = null;
-    });
-    try {
-      final results = await widget.services.repository.searchVndb(query);
-      if (!mounted || id != _searchId) return;
-      setState(() {
-        _results = results;
-        _selected = null;
-        _searching = false;
-      });
-    } on VndbException catch (e) {
-      if (!mounted || id != _searchId) return;
-      setState(() {
-        _searchError = e.message;
-        _searching = false;
-      });
-    }
-  }
-
-  void _select(VnSearchResult result) {
-    setState(() {
-      if (_selected?.vndbId == result.vndbId) {
-        _selected = null; // tap again to unlink
-        return;
-      }
       _selected = result;
-      if (!_titleTouched) _titleController.text = result.title;
+      if (result != null && !_titleTouched) {
+        _titleController.text = result.title;
+      }
     });
   }
 
@@ -213,69 +179,15 @@ class _AddGameScreenState extends State<AddGameScreen> {
                 style: textTheme.bodySmall,
               ),
               const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _searchController,
-                      textInputAction: TextInputAction.search,
-                      onSubmitted: (_) => _search(),
-                      decoration: const InputDecoration(
-                        labelText: 'Search VNDB',
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  FilledButton(
-                    onPressed: _searching ? null : _search,
-                    child: const Text('Search'),
-                  ),
-                ],
+              VndbSearchPanel(
+                key: _panelKey,
+                search: widget.services.repository.searchVndb,
+                suggestions: _guesses,
+                onSelected: _onSelected,
+                noResultsText:
+                    'No results. Try another search term, or add the game '
+                    'without linking.',
               ),
-              if (_guesses.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text('From file names:', style: textTheme.bodySmall),
-                    for (final guess in _guesses)
-                      ActionChip(
-                        avatar: Icon(
-                          guess.source == GuessSource.folder
-                              ? Icons.folder_outlined
-                              : Icons.insert_drive_file_outlined,
-                          size: 18,
-                        ),
-                        label: Text(guess.text),
-                        onPressed: () {
-                          _searchController.text = guess.text;
-                          _search();
-                        },
-                      ),
-                  ],
-                ),
-              ],
-              const SizedBox(height: 12),
-              if (_searching) const LinearProgressIndicator(),
-              if (_searchError != null)
-                Text(
-                  _searchError!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-              if (_results != null && _results!.isEmpty)
-                const Text(
-                  'No results. Try another search term, or add the game '
-                  'without linking.',
-                ),
-              for (final result in _results ?? const <VnSearchResult>[])
-                VnResultTile(
-                  result: result,
-                  selected: _selected?.vndbId == result.vndbId,
-                  onTap: () => _select(result),
-                ),
               const SizedBox(height: 32),
 
               // 3. Title
