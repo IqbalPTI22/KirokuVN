@@ -80,14 +80,14 @@ Actions:
 
 ## 3. Edge cases
 
-| Situation                             | Expected behavior                                                            |
-| ------------------------------------- | ---------------------------------------------------------------------------- |
-| `.exe` was moved or deleted           | Show a "File not found" message and offer to locate it again                 |
-| VNDB is unreachable                   | Add the game without metadata; offer to sync later; show cached data offline |
-| No VNDB match                         | Allow adding without a link, or retry with another search term               |
-| Same game added twice                 | Warn the user and ask for confirmation                                       |
-| Game fails to launch                  | Show a clear error; do not crash the app                                     |
-| Folder contains multiple `.exe` files | User chooses the correct one manually                                        |
+| Situation                             | Expected behavior                                                                                                                                     |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.exe` was moved or deleted           | Show a "Game file not found" dialog with the missing path and a **Locate file** button                                                                |
+| Same game added twice                 | Warn and ask for confirmation when the `.exe` is already in the library. Two games linked to the same VN are allowed (for example different versions) |
+| VNDB is unreachable                   | Add the game without metadata; offer to sync later; show cached data offline                                                                          |
+| No VNDB match                         | Allow adding without a link, or retry with another search term                                                                                        |
+| Game fails to launch                  | Show a clear error; do not crash the app                                                                                                              |
+| Folder contains multiple `.exe` files | User chooses the correct one manually                                                                                                                 |
 
 ## 4. Decisions
 

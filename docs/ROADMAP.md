@@ -10,22 +10,22 @@ collection, with metadata from VNDB.
 
 ### Library management
 
-- [ ] Add a game manually (select game folder and `.exe`)
-- [ ] Edit and remove game entries
-- [ ] Launch a game directly from the app
-- [ ] Browse the collection (grid view with covers)
-- [ ] Search, sort, and filter the library
+- [x] Add a game manually (select game folder and `.exe`)
+- [x] Edit and remove game entries
+- [x] Launch a game directly from the app
+- [x] Browse the collection (grid view with covers)
+- [x] Search, sort, and filter the library
 
 ### VNDB sync
 
-- [ ] Search VNDB and link a local entry to a VN
-- [ ] Fetch core metadata: title, developer, release date, estimated length,
+- [x] Search VNDB and link a local entry to a VN
+- [x] Fetch core metadata: title, developer, release date, estimated length,
       synopsis, cover image
-- [ ] Game detail page showing the synced metadata
-- [ ] Button to open the game's VNDB page in the browser
+- [x] Game detail page showing the synced metadata
+- [x] Button to open the game's VNDB page in the browser
       (useful for checking the Releases tab for patches)
-- [ ] Manual re-sync of metadata
-- [ ] Cache metadata locally so the library works offline
+- [x] Manual re-sync of metadata
+- [x] Cache metadata locally so the library works offline
 
 ## v0.2 — Richer Details
 
