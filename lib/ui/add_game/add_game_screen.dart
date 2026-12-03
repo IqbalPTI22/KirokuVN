@@ -4,6 +4,7 @@ import 'package:kirokuvn/core/vndb/vn_search_result.dart';
 import 'package:kirokuvn/ui/widgets/vndb_search_panel.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
+import 'package:kirokuvn/core/models/game.dart';
 
 /// Full-page flow for docs/USER_FLOW.md, section 2.2.
 class AddGameScreen extends StatefulWidget {
@@ -91,6 +92,16 @@ class _AddGameScreenState extends State<AddGameScreen> {
     setState(() => _saving = true);
 
     try {
+      final existing = await widget.services.repository.findGameByExe(exe);
+      if (existing != null) {
+        if (!mounted) return;
+        final proceed = await _confirmDuplicate(existing);
+        if (!proceed) {
+          if (mounted) setState(() => _saving = false);
+          return;
+        }
+      }
+
       final result = await widget.services.repository.addGame(
         title: _titleController.text.trim(),
         exePath: exe,
@@ -114,6 +125,31 @@ class _AddGameScreenState extends State<AddGameScreen> {
       );
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  /// Asks whether to add a game whose .exe is already in the library.
+  Future<bool> _confirmDuplicate(Game existing) async {
+    final proceed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Already in your library'),
+        content: Text(
+          '"${existing.title}" already uses this game file. '
+          'Add it again?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Add anyway'),
+          ),
+        ],
+      ),
+    );
+    return proceed ?? false;
   }
 
   @override

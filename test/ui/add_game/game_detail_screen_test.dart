@@ -8,7 +8,9 @@ import 'package:kirokuvn/app_services.dart';
 import 'package:kirokuvn/core/database/app_database.dart';
 import 'package:kirokuvn/core/launcher/game_launcher.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
 
+import '../../helpers/fake_file_picker.dart';
 import '../../helpers/fakes.dart';
 import '../../helpers/test_services.dart';
 
@@ -38,16 +40,19 @@ void main() {
   late FakeGameLauncher launcher;
   late FakeExternalLinks links;
   late AppServices services;
+  late FakeFilePicker picker;
 
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
     launcher = FakeGameLauncher();
     links = FakeExternalLinks();
+    picker = FakeFilePicker();
     services = testServices(
       db: db,
       vndb: (_) async => _json(_metadata),
       launcher: launcher,
       links: links,
+      filePicker: picker,
     );
   });
 
@@ -154,6 +159,62 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Your library is empty'), findsOneWidget);
+    await removeApp(tester);
+  });
+  testWidgets('a missing game file can be located again', (tester) async {
+    launcher.error = const GameLaunchException(
+      LaunchFailure.exeNotFound,
+      'missing',
+    );
+    picker.exePath = p.join('New', 'place', 'game.exe');
+    await openDetail(tester, title: 'Ever17', vndbId: 'v17');
+
+    await tester.tap(find.text('Play'));
+    await tester.pumpAndSettle();
+    expect(find.text('Game file not found'), findsOneWidget);
+
+    await tester.tap(find.text('Locate file'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Game file updated.'), findsOneWidget);
+    expect(
+      find.textContaining(p.join('New', 'place', 'game.exe')),
+      findsOneWidget,
+    );
+    await removeApp(tester);
+  });
+
+  testWidgets('cancelling the locate dialog changes nothing', (tester) async {
+    launcher.error = const GameLaunchException(
+      LaunchFailure.exeNotFound,
+      'missing',
+    );
+    await openDetail(tester, title: 'Ever17', vndbId: 'v17');
+
+    await tester.tap(find.text('Play'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Game file not found'), findsNothing);
+    expect(find.text('Game file: a.exe'), findsOneWidget);
+    await removeApp(tester);
+  });
+
+  testWidgets('a game that fails to start gets a message, not a locate offer', (
+    tester,
+  ) async {
+    launcher.error = const GameLaunchException(
+      LaunchFailure.startFailed,
+      'denied',
+    );
+    await openDetail(tester, title: 'Ever17', vndbId: 'v17');
+
+    await tester.tap(find.text('Play'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('could not be started'), findsOneWidget);
+    expect(find.text('Locate file'), findsNothing);
     await removeApp(tester);
   });
 }

@@ -8,8 +8,8 @@ import 'package:kirokuvn/core/database/app_database.dart';
 import 'package:kirokuvn/core/repositories/library_repository.dart';
 import 'package:kirokuvn/core/vndb/vndb_client.dart';
 import 'package:kirokuvn/core/vndb/vndb_exception.dart';
-
 import 'package:kirokuvn/core/covers/cover_store.dart';
+import 'package:path/path.dart' as p;
 
 import '../../helpers/fake_app_storage.dart';
 
@@ -299,6 +299,32 @@ void main() {
 
       expect(complete, isTrue);
       expect((await repo.watchLibrary().first).single.game.title, 'Renamed');
+    },
+  );
+  test(
+    'finds a game by its executable, ignoring case and slash direction',
+    () async {
+      final windowsRepo = LibraryRepository(
+        database: db,
+        vndb: VndbClient(client: MockClient((r) => handler(r))),
+        covers: CoverStore(
+          storage: storage,
+          client: MockClient((r) => coverHandler(r)),
+        ),
+        pathContext: p.Context(style: p.Style.windows),
+      );
+      await windowsRepo.addGame(
+        title: 'x',
+        exePath: r'C:\Games\Ever17\ever17.exe',
+        folderPath: r'C:\Games\Ever17',
+      );
+
+      final found = await windowsRepo.findGameByExe(
+        'c:/games/EVER17/ever17.exe',
+      );
+
+      expect(found?.title, 'x');
+      expect(await windowsRepo.findGameByExe(r'C:\Games\Other\o.exe'), isNull);
     },
   );
 }

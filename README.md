@@ -3,7 +3,8 @@
 A Windows desktop app to organize and launch your local visual novel
 collection, with metadata from [VNDB](https://vndb.org).
 
-> **Status: early development.** KirokuVN is not usable yet. See the
+> **Status: early development.** The v0.1 features work (library, VNDB
+> sync, launching games), but there is no installer yet. See the
 > [roadmap](docs/ROADMAP.md) for what is planned.
 
 ## What it does
