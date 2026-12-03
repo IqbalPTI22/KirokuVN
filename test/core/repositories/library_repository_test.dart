@@ -248,4 +248,57 @@ void main() {
       expect(await repo.resolveCover(meta), isNull);
     },
   );
+  test(
+    'saving edits updates the game and fetches metadata for a new link',
+    () async {
+      await repo.addGame(title: 'x', exePath: 'a.exe', folderPath: '.');
+      final game = (await repo.watchLibrary().first).single.game;
+
+      final complete = await repo.saveEdits(
+        game.copyWith(title: 'New title', vndbId: 'v17'),
+      );
+
+      expect(complete, isTrue);
+      final entry = (await repo.watchLibrary().first).single;
+      expect(entry.game.title, 'New title');
+      expect(entry.game.vndbId, 'v17');
+      expect(entry.metadata?.title, 'Ever17');
+    },
+  );
+
+  test('unlinking keeps the game and drops the link', () async {
+    await addEver17();
+    final game = (await repo.watchLibrary().first).single.game;
+
+    await repo.saveEdits(game.copyWith(clearVndbId: true));
+
+    final entry = (await repo.watchLibrary().first).single;
+    expect(entry.game.vndbId, isNull);
+    expect(entry.metadata, isNull);
+  });
+
+  test('a new link is saved even when VNDB is unreachable', () async {
+    await repo.addGame(title: 'x', exePath: 'a.exe', folderPath: '.');
+    final game = (await repo.watchLibrary().first).single.game;
+    handler = (_) async => throw http.ClientException('offline');
+
+    final complete = await repo.saveEdits(game.copyWith(vndbId: 'v17'));
+
+    expect(complete, isFalse);
+    expect((await repo.watchLibrary().first).single.game.vndbId, 'v17');
+  });
+
+  test(
+    'saving does not call VNDB when the metadata is already cached',
+    () async {
+      await addEver17();
+      handler = (_) async => fail('VNDB should not be called');
+      final game = (await repo.watchLibrary().first).single.game;
+
+      final complete = await repo.saveEdits(game.copyWith(title: 'Renamed'));
+
+      expect(complete, isTrue);
+      expect((await repo.watchLibrary().first).single.game.title, 'Renamed');
+    },
+  );
 }

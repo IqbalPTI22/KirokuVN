@@ -20,18 +20,21 @@ class Game {
   final String? vndbId;
   final DateTime addedAt;
 
+  /// Copy with some fields changed. Pass [clearVndbId] to remove the VNDB
+  /// link (a plain `vndbId: null` cannot tell "keep" from "clear").
   Game copyWith({
     String? title,
     String? exePath,
     String? folderPath,
     String? vndbId,
+    bool clearVndbId = false,
   }) {
     return Game(
       id: id,
       title: title ?? this.title,
       exePath: exePath ?? this.exePath,
       folderPath: folderPath ?? this.folderPath,
-      vndbId: vndbId ?? this.vndbId,
+      vndbId: clearVndbId ? null : (vndbId ?? this.vndbId),
       addedAt: addedAt,
     );
   }

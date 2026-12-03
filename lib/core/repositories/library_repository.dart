@@ -77,6 +77,18 @@ class LibraryRepository {
     return _trySync(vndbId);
   }
 
+  /// Saves the edited fields of a game, including a changed or removed VNDB
+  /// link. Metadata is fetched only when the game is linked and that VN is
+  /// not cached yet. Returns false if the game is linked but its metadata
+  /// could not be fetched (the edit is saved either way).
+  Future<bool> saveEdits(Game updated) async {
+    await _db.updateGame(updated);
+    final vndbId = updated.vndbId;
+    if (vndbId == null) return true;
+    if (await _db.getMetadata(vndbId) != null) return true;
+    return _trySync(vndbId);
+  }
+
   /// Fetches fresh metadata and replaces the cache row. Only the cache is
   /// touched, never user-owned data. If the request fails, the old cache
   /// stays as it was and a [VndbException] is thrown.
