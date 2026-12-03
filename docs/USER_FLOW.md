@@ -68,8 +68,9 @@ Actions:
   can check the Releases tab for patches.
 - **Re-sync**: refreshes metadata from VNDB.
 - **Remove**: deletes the entry (the game files on disk are never deleted).
-- **Edit** (change the linked VN, the `.exe` path, or the title) is a
-  separate page, tracked in its own issue.
+- **Edit**: opens an edit page to change the title, the `.exe` path and the
+  game folder, and to link, change or remove the VNDB link. Game files on
+  disk are never modified.
 
 ### 2.5 Launch a game
 
