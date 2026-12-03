@@ -13,16 +13,6 @@ KirokuVN is built for visual novels you run directly from an `.exe` (for
 example DRM-free Japanese releases). You point the app at a game, link it to
 its VNDB entry, and it keeps a browsable library you can launch games from.
 
-Planned for the first version (v0.1):
-
-- Add games manually (game folder and `.exe`)
-- Browse your collection as a grid with covers; search, sort, and filter
-- Launch a game directly from the app
-- Link a game to VNDB and show its metadata: title, developer, release date,
-  estimated length, synopsis, and cover
-- Open the game's VNDB page in your browser (handy for finding patches)
-- Work offline using locally cached metadata and covers
-
 Later versions are planned to add screenshots with a content filter,
 characters, play time tracking, and possibly an Android companion app.
 
@@ -33,6 +23,32 @@ characters, play time tracking, and possibly an Android companion app.
 - It never modifies or deletes your game files.
 
 Installing patches (for example translations) is up to you.
+
+## Features (v0.1)
+
+- Add games manually (game folder and `.exe`)
+- Browse your collection as a grid with covers; search, sort, and filter
+- Launch a game directly from the app
+- Link a game to VNDB and show its metadata: title, developer, release date,
+  estimated length, synopsis, and cover
+- Open the game's VNDB page in your browser (handy for finding patches)
+- Work offline using locally cached metadata and covers
+
+## Download
+
+Get the latest build from the [Releases](https://github.com/IqbalPTI22/KirokuVN/releases)
+page, unzip it anywhere, and run `kirokuvn.exe`. There is no installer yet.
+
+Requirements:
+
+- Windows 10 or 11 (64-bit)
+- [Microsoft Visual C++ Redistributable (x64)](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist).
+  If the app does not start and Windows reports a missing `VCRUNTIME140.dll`
+  or `MSVCP140.dll`, install it.
+
+Windows SmartScreen may warn about an unknown publisher, because the app is
+not code-signed yet. Choose "More info" and then "Run anyway" if you trust
+the download.
 
 ## Tech
 
