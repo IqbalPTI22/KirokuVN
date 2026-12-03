@@ -6,6 +6,8 @@ import 'package:kirokuvn/core/vndb/vndb_client.dart';
 import 'package:kirokuvn/core/vndb/vndb_exception.dart';
 import 'package:kirokuvn/core/covers/cover_store.dart';
 import 'package:kirokuvn/core/models/vn_metadata.dart';
+import 'package:kirokuvn/core/library/path_key.dart';
+import 'package:path/path.dart' as p;
 
 /// Result of adding a game.
 class AddGameResult {
@@ -25,11 +27,14 @@ class LibraryRepository {
     required AppDatabase database,
     required this._vndb,
     required this._covers,
-  }) : _db = database;
+    p.Context? pathContext,
+  }) : _db = database,
+       _path = pathContext ?? p.context;
 
   final AppDatabase _db;
   final VndbClient _vndb;
   final CoverStore _covers;
+  final p.Context _path;
 
   /// The library, read from the local database only, so it works offline.
   Stream<List<LibraryEntry>> watchLibrary() => _db.watchLibrary();
@@ -103,6 +108,16 @@ class LibraryRepository {
   }
 
   Future<bool> updateGame(Game game) => _db.updateGame(game);
+
+  /// The game that already uses [exePath], if any. Paths are compared the
+  /// way the OS does (on Windows: ignoring case and slash direction).
+  Future<Game?> findGameByExe(String exePath) async {
+    final key = pathKey(exePath, context: _path);
+    for (final game in await _db.getGames()) {
+      if (pathKey(game.exePath, context: _path) == key) return game;
+    }
+    return null;
+  }
 
   /// Removes the entry from the library. Game files on disk are never touched.
   Future<void> removeGame(int id) => _db.deleteGame(id);

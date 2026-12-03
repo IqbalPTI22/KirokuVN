@@ -52,6 +52,11 @@ class AppDatabase extends _$AppDatabase {
     return row == null ? null : _toGame(row);
   }
 
+  Future<List<Game>> getGames() async {
+    final rows = await select(games).get();
+    return rows.map(_toGame).toList();
+  }
+
   Future<int> insertGame({
     required String title,
     required String exePath,
