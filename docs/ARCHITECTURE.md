@@ -60,9 +60,10 @@ lib/
 └── ui/
     ├── library/         # library grid screen
     ├── game_detail/     # detail page
-    ├── add_game/        # add/edit game flow
+    ├── add_game/        # add game flow
+    ├── edit_game/       # edit game page
     ├── settings/
-    └── widgets/         # shared widgets (cover, text VNDB)
+    └── widgets/         # shared widgets (cover, text VNDB, search VNDB)
 ```
 
 ## Data flow (example: adding a game)

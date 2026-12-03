@@ -9,6 +9,7 @@ import 'package:kirokuvn/ui/game_detail/game_info_format.dart';
 import 'package:kirokuvn/ui/widgets/cover_image.dart';
 import 'package:kirokuvn/ui/widgets/vndb_rich_text.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:kirokuvn/ui/edit_game/edit_game_screen.dart';
 
 /// Details of one game (docs/USER_FLOW.md, section 2.4).
 class GameDetailScreen extends StatefulWidget {
@@ -106,6 +107,14 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
     if (mounted) Navigator.of(context).pop();
   }
 
+  void _edit(LibraryEntry entry) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => EditGameScreen(services: widget.services, entry: entry),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<LibraryEntry?>(
@@ -193,10 +202,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
                         _InfoRow('Released', meta!.released!),
                       if (length != null) _InfoRow('Length', length),
                       if (vndbId == null)
-                        const Text(
-                          'Not linked to VNDB. Linking will be possible from '
-                          'the edit page.',
-                        )
+                        const Text('Not linked to VNDB. Use Edit to link it.')
                       else if (meta == null)
                         const Text('Metadata has not been synced yet.'),
                       const SizedBox(height: 24),
@@ -229,6 +235,11 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
                               ),
                             ),
                           ],
+                          OutlinedButton.icon(
+                            onPressed: () => _edit(entry),
+                            icon: const Icon(Icons.edit_outlined),
+                            label: const Text('Edit'),
+                          ),
                           TextButton.icon(
                             onPressed: () => _remove(game),
                             icon: const Icon(Icons.delete_outline),
