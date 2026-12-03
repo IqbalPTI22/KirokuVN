@@ -10,6 +10,7 @@ import 'package:kirokuvn/ui/widgets/cover_image.dart';
 import 'package:kirokuvn/ui/widgets/vndb_rich_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:kirokuvn/ui/edit_game/edit_game_screen.dart';
+import 'package:path/path.dart' as p;
 
 /// Details of one game (docs/USER_FLOW.md, section 2.4).
 class GameDetailScreen extends StatefulWidget {
@@ -58,8 +59,52 @@ class _GameDetailScreenState extends State<GameDetailScreen> {
     try {
       await widget.services.launcher.launch(game);
     } on GameLaunchException catch (e) {
-      if (mounted) _snack(launchFailureMessage(e.failure));
+      if (!mounted) return;
+      switch (e.failure) {
+        case LaunchFailure.exeNotFound:
+        case LaunchFailure.folderNotFound:
+          await _offerToLocate(game, e.failure);
+        case LaunchFailure.startFailed:
+          _snack(launchFailureMessage(e.failure));
+      }
     }
+  }
+
+  /// A missing file or folder is fixed by choosing the .exe again.
+  Future<void> _offerToLocate(Game game, LaunchFailure failure) async {
+    final fileMissing = failure == LaunchFailure.exeNotFound;
+    final locate = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(
+          fileMissing ? 'Game file not found' : 'Game folder not found',
+        ),
+        content: Text(
+          '${launchFailureMessage(failure)}\n\n'
+          '${fileMissing ? game.exePath : game.folderPath}',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Locate file'),
+          ),
+        ],
+      ),
+    );
+    if (locate == true && mounted) await _locate(game);
+  }
+
+  Future<void> _locate(Game game) async {
+    final path = await widget.services.filePicker.pickExecutable();
+    if (path == null || !mounted) return;
+    await widget.services.repository.updateGame(
+      game.copyWith(exePath: path, folderPath: p.dirname(path)),
+    );
+    if (mounted) _snack('Game file updated.');
   }
 
   Future<void> _openUrl(Uri url) async {
